@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>الرياضيات — الثالثة إعدادي (المنهاج المغربي)</title>
+  <meta name="description" content="تمارين الرياضيات للثالثة إعدادي وفق المنهاج المغربي: بنك كبير من الأسئلة مع تصحيح فوري، وبعد 3 محاولات خاطئة تظهر الإجابة الصحيحة مع التعليل." />
+  <style>
+    :root{
+      --bg:#0f172a;        /* slate-900 */
+      --card:#111827;      /* gray-900 */
+      --muted:#94a3b8;     /* slate-400 */
+      --text:#e5e7eb;      /* gray-200 */
+      --accent:#22d3ee;    /* cyan-400 */
+      --ok:#22c55e;        /* green-500 */
+      --bad:#ef4444;       /* red-500 */
+      --warn:#f59e0b;      /* amber-500 */
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#0b1222, var(--bg));color:var(--text);font-family:"Tajawal",system-ui,-apple-system,Segoe UI,Roboto,"Noto Kufi Arabic",sans-serif}
+    header{position:sticky;top:0;z-index:10;background:#0b1222b3;backdrop-filter:blur(8px);border-bottom:1px solid #1f2937}
+    .wrap{max-width:1100px;margin:auto;padding:16px}
+    h1{margin:0 0 8px 0;font-size:28px;letter-spacing:.3px}
+    p.sub{margin:0;color:var(--muted)}
+
+    .toolbar{display:grid;grid-template-columns:1fr 1fr 1fr auto auto;gap:12px;margin-top:12px}
+    select, input[type="text"]{width:100%;padding:10px 12px;border-radius:14px;border:1px solid #334155;background:#0b1329;color:var(--text)}
+    .btn{appearance:none;border:none;border-radius:14px;padding:10px 16px;cursor:pointer;background:linear-gradient(135deg,#06b6d4,#3b82f6);color:white;font-weight:600;box-shadow:0 6px 20px #06b6d455}
+    .btn.ghost{background:#0b1329;border:1px solid #334155;box-shadow:none}
+
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin:18px auto}
+    .card{grid-column:span 12;background:linear-gradient(180deg,#0b1329,#0a1020);border:1px solid #1f2a44;border-radius:18px;padding:16px;box-shadow:0 6px 18px #00000044}
+
+    .qhead{display:flex;gap:8px;align-items:center;justify-content:space-between}
+    .tag{font-size:12px;padding:4px 10px;border-radius:999px;background:#0b1329;border:1px solid #1f2a44;color:var(--muted)}
+    .qtext{white-space:pre-wrap;line-height:1.8;margin:10px 0 12px}
+
+    .choices{display:flex;flex-direction:column;gap:8px}
+    .choice{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid #2a3757;border-radius:12px;background:#0c1630}
+
+    .actions{display:flex;gap:10px;align-items:center;margin-top:12px}
+    .state{font-size:14px}
+    .state.ok{color:var(--ok)}
+    .state.bad{color:var(--bad)}
+    .state.warn{color:var(--warn)}
+
+    .exp{margin-top:10px;padding:10px 12px;border:1px dashed #334155;border-radius:12px;background:#0b1329}
+
+    footer{color:var(--muted);text-align:center;margin:28px 0}
+
+    @media (min-width: 800px){
+      .card{grid-column:span 6}
+    }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>الرياضيات — الثالثة إعدادي (المنهاج المغربي)</h1>
+      <p class="sub">اختر الدرس، ثم أجب. لديك <b>3 محاولات</b> لكل سؤال؛ إن أخطأت 3 مرات تظهر الإجابة الصحيحة مع التعليل.</p>
+
+      <div class="toolbar">
+        <select id="subjectSelect"></select>
+        <select id="lessonSelect"></select>
+        <input id="searchBox" type="text" placeholder="ابحث داخل نص السؤال…" />
+        <button class="btn" id="shuffleBtn">خلط الأسئلة</button>
+        <button class="btn ghost" id="resetBtn">تصفير الحالة</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid" id="questionsGrid"></div>
+  </main>
+
+  <footer>
+    تمارين <b>الرياضيات</b> الخاصة بالسنة الثالثة إعدادي (المنهاج المغربي). يمكنك توسيع بنك الأسئلة بإضافة عناصر جديدة داخل المتغيّر <code>BANK</code>.
+  </footer>
+
+<script>
+/* =====================
+   1) بنك الأسئلة — رياضيات فقط
+   ===================== */
+const BANK = [
+  {
+    subject: "الرياضيات",
+    lessons: [
+      {
+        title: "الأعداد الجذرية والكسور",
+        questions: [
+          { id:"m1", type:"boolean", text:"العدد −3/5 هو عدد جذري.", answer:true, explanation:"العدد الجذري يُكتب على شكل p/q حيث p,q ∈ Z و q ≠ 0؛ إذن −3/5 جذري." },
+          { id:"m2", type:"mcq", text:"ما القيمة المبسطة للكسر 18/24؟", choices:["3/4","6/8","9/12","2/3"], answer:"3/4", explanation:"القاسم المشترك الأكبر 6 ⇒ 18/24 = 3/4." },
+          { id:"m3", type:"numeric", text:"احسب 3/4 + 2/3 (لأقرب منزلة مئوية).", answer:1.42, tolerance:0.01, explanation:"توحيد المقامات: 9/12 + 8/12 = 17/12 = 1.4166… ≈ 1.42." },
+          { id:"m4", type:"short", text:"بسِّط\n (x^2 − 9) / (x − 3) عندما x ≠ 3.", answer:"x+3", explanation:"x^2−9=(x−3)(x+3) ثم اختزال (x−3) ⇒ x+3." }
+        ]
+      },
+      {
+        title: "الهندسة: المثلثات والتشابه",
+        questions: [
+          { id:"m5", type:"boolean", text:"مثلث أطوال أضلاعه 3، 4، 5 مثلث قائم الزاوية.", answer:true, explanation:"3^2+4^2=9+16=25=5^2 ⇒ قائم." },
+          { id:"m6", type:"mcq", text:"في مثلثين متشابهين، نسبة المحيطين تساوي…", choices:["نسبة المساحات","مربع نسبة التشابه","نسبة التشابه نفسها","جذر نسبة التشابه"], answer:"نسبة التشابه نفسها", explanation:"الأطوال تتناسب بنسبة k ⇒ المحيط أيضاً بنسبة k." },
+          { id:"m7", type:"numeric", text:"إذا كان التشابه 2:5 ومساحة الصغير 8 سم²، فما مساحة الكبير؟", answer:50, tolerance:0.5, explanation:"المساحات ∝ مربع النسبة: (5/2)^2=25/4؛ 8×6.25=50 سم²." }
+        ]
+      },
+      {
+        title: "المعادلات والمتراجحات",
+        questions: [
+          { id:"m8", type:"short", text:"حل المعادلة: 2x − 7 = 11.", answer:"9", explanation:"2x=18 ⇒ x=9." },
+          { id:"m9", type:"numeric", text:"أوجد x بحيث 3(x−2)=2(x+5).", answer:16, tolerance:0.01, explanation:"3x−6=2x+10 ⇒ x=16." },
+          { id:"m10", type:"boolean", text:"إذا كانت x > 2 فإن 2x > 5 دائماً.", answer:false, explanation:"الصحيح: إذا x>2.5 ⇒ 2x>5. أمّا x=2.1 ⇒ 2x=4.2<5." }
+        ]
+      },
+      {
+        title: "النِّسَب المثلثية في مثلث قائم",
+        questions: [
+          { id:"m11", type:"mcq", text:"في مثلث قائم الزاوية عند A، إذا كان cos(B)=4/5 فكم sin(B)؟", choices:["3/5","4/5","5/4","1/5"], answer:"3/5", explanation:"لأن مثلث 3-4-5 شائع: إذا المجاور/الوتر=4/5 ⇒ المقابل/الوتر=3/5." },
+          { id:"m12", type:"numeric", text:"مثلث قائم: طول الوتر 10 سم والضلع المجاور لزاوية θ يساوي 6 سم. احسب cos(θ).", answer:0.6, tolerance:0.01, explanation:"cos(θ)=المجاور/الوتر=6/10=0.6." },
+          { id:"m13", type:"short", text:"أكتب تعريف tan(θ) باستعمال sin و cos.", answer:"sin(θ)/cos(θ)", explanation:"tan(θ)=sin(θ)/cos(θ) عندما cos(θ) ≠ 0." }
+        ]
+      },
+      {
+        title: "الدالة الخطية والتناسبية",
+        questions: [
+          { id:"m14", type:"boolean", text:"كل دالة على شكل f(x)=ax هي دالة خطية وتمثيلها يمر من الأصل.", answer:true, explanation:"f(0)=0 دائماً ⇒ التمثيل يمر من (0,0)." },
+          { id:"m15", type:"mcq", text:"إذا كانت f(x)=2x، فما صورة 3؟", choices:["2","3","5","6"], answer:"6", explanation:"ف(3)=2×3=6." },
+          { id:"m16", type:"numeric", text:"ثمن 5 كغ من التفاح 40 درهماً بالتناسب الطردي. احسب ثمن 8 كغ.", answer:64, tolerance:0.01, explanation:"الثمن ∝ الكتلة: 40/5=8 دراهم/كغ ⇒ 8×8=64 درهماً." }
+        ]
+      },
+      {
+        title: "الإحصاء والاحتمالات",
+        questions: [
+          { id:"m17", type:"boolean", text:"مجموع التواترات (التردُّدات النسبية) في جدول إحصائي يساوي 1.", answer:true, explanation:"التواتر هو نسبة من الكل؛ مجموعها = 1 (أو 100%)." },
+          { id:"m18", type:"mcq", text:"زاوية قطاع دائري لِفئة تمثل 25% من البيانات تساوي…", choices:["45°","60°","75°","90°"], answer:"90°", explanation:"25% من 360° هو 90°." },
+          { id:"m19", type:"numeric", text:"سُحبت كرة عشوائياً من علبة بها 3 حمراء و2 زرقاء و1 خضراء. احتمال الحمراء؟", answer:0.5, tolerance:0.001, explanation:"الكل = 6؛ احتمال الحمراء = 3/6 = 0.5." },
+          { id:"m20", type:"short", text:"ما متوسط القيم: 4 ، 6 ، 10؟", answer:"20/3", explanation:"المتوسط = (4+6+10)/3 = 20/3 ≈ 6.67." }
+        ]
+      }
+    ]
+  }
+];
+
+/* =====================
+   2) أدوات مساعدة
+   ===================== */
+const $ = (sel,root=document)=>root.querySelector(sel);
+const $$ = (sel,root=document)=>Array.from(root.querySelectorAll(sel));
+const byId = id=>document.getElementById(id);
+
+function normalizeText(s){
+  return String(s||"")
+    .toLowerCase()
+    .replace(/[\u064B-\u0652]/g, "") // إزالة التشكيل
+    .replace(/[\u0622\u0623\u0625]/g, "ا") // آأإ → ا
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/* =====================
+   3) حالة السؤال والمحاولات
+   ===================== */
+const MAX_TRIES = 3;
+
+function getStore(){
+  try{ return JSON.parse(localStorage.getItem("grade9_math_store")||"{}"); }
+  catch{ return {}; }
+}
+function setStore(obj){
+  localStorage.setItem("grade9_math_store", JSON.stringify(obj));
+}
+
+function getQuestionState(id){
+  const st = getStore();
+  return st[id] || { tries:0, solved:false };
+}
+function setQuestionState(id, data){
+  const st = getStore();
+  st[id] = { ...(st[id]||{}), ...data };
+  setStore(st);
+}
+function resetAll(){
+  localStorage.removeItem("grade9_math_store");
+}
+
+/* =====================
+   4) واجهة المستخدم
+   ===================== */
+function renderSubjects(){
+  const subjSel = byId("subjectSelect");
+  subjSel.innerHTML = "";
+  BANK.forEach((s,idx)=>{
+    const opt = document.createElement("option");
+    opt.value = idx; opt.textContent = s.subject;
+    subjSel.appendChild(opt);
+  });
+}
+
+function renderLessons(){
+  const subj = BANK[byId("subjectSelect").value || 0];
+  const lessonSel = byId("lessonSelect");
+  lessonSel.innerHTML = "";
+  subj.lessons.forEach((l,idx)=>{
+    const opt = document.createElement("option");
+    opt.value = idx; opt.textContent = l.title;
+    lessonSel.appendChild(opt);
+  });
+}
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function cmpAnswer(q, user){
+  if(q.type === "boolean") return String(user) === String(q.answer);
+  if(q.type === "mcq") return normalizeText(user) === normalizeText(q.answer);
+  if(q.type === "short") return normalizeText(user) === normalizeText(q.answer);
+  if(q.type === "numeric"){
+    const x = Number(user);
+    if(Number.isNaN(x)) return false;
+    const tol = q.tolerance ?? 0;
+    return Math.abs(x - Number(q.answer)) <= tol;
+  }
+  return false;
+}
+
+function questionInput(q){
+  const wrap = document.createElement("div");
+  wrap.className = "choices";
+  if(q.type === "boolean"){
+    ["صحيح","خطأ"].forEach(val=>{
+      const c = document.createElement("label");
+      c.className = "choice";
+      const r = document.createElement("input");
+      r.type = "radio"; r.name = q.id; r.value = (val === "صحيح");
+      c.appendChild(r); c.append(" "+val);
+      wrap.appendChild(c);
+    });
+  } else if(q.type === "mcq"){
+    q.choices.forEach(val=>{
+      const c = document.createElement("label");
+      c.className = "choice";
+      const r = document.createElement("input");
+      r.type = "radio"; r.name = q.id; r.value = val;
+      c.appendChild(r); c.append(" "+val);
+      wrap.appendChild(c);
+    });
+  } else if(q.type === "short" || q.type === "numeric"){
+    const inp = document.createElement("input");
+    inp.type = "text"; inp.placeholder = q.type === "numeric" ? "أدخل عدداً" : "أدخل إجابة قصيرة";
+    inp.style.cssText = "padding:10px;border-radius:12px;border:1px solid #2a3757;background:#0c1630;color:var(--text);";
+    wrap.appendChild(inp);
+  }
+  return wrap;
+}
+
+function getUserAnswer(q, card){
+  if(q.type === "boolean" || q.type === "mcq"){
+    const r = card.querySelector('input[type="radio"]:checked');
+    return r ? r.value : null;
+  } else {
+    const t = card.querySelector('input[type="text"]');
+    return t ? t.value : null;
+  }
+}
+
+function renderQuestions(){
+  const subj = BANK[byId("subjectSelect").value || 0];
+  const lesson = subj.lessons[byId("lessonSelect").value || 0];
+  const term = normalizeText(byId("searchBox").value);
+  const grid = byId("questionsGrid");
+  grid.innerHTML = "";
+
+  let qs = lesson.questions.slice();
+  if(term){
+    qs = qs.filter(q=>normalizeText(q.text).includes(term));
+  }
+
+  qs.forEach(q=>{
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const head = document.createElement("div");
+    head.className = "qhead";
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = `${subj.subject} — ${lesson.title}`;
+    head.appendChild(tag);
+
+    const triesState = document.createElement("span");
+    const state = getQuestionState(q.id);
+    triesState.className = "tag";
+    triesState.textContent = `محاولات: ${state.tries}/${MAX_TRIES}`;
+    head.appendChild(triesState);
+
+    const qtext = document.createElement("div");
+    qtext.className = "qtext";
+    qtext.textContent = q.text;
+
+    const inputWrap = questionInput(q);
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    const checkBtn = document.createElement("button");
+    checkBtn.className = "btn"; checkBtn.textContent = "تحقق";
+    const resetBtn = document.createElement("button");
+    resetBtn.className = "btn ghost"; resetBtn.textContent = "إعادة تعيين السؤال";
+    const info = document.createElement("span");
+    info.className = "state";
+
+    const exp = document.createElement("div");
+    exp.className = "exp"; exp.style.display = "none";
+
+    actions.append(checkBtn, resetBtn, info);
+    card.append(head, qtext, inputWrap, actions, exp);
+
+    // سلوك الأزرار
+    checkBtn.addEventListener("click", ()=>{
+      const ans = getUserAnswer(q, card);
+      if(ans === null || ans === ""){
+        info.textContent = "اختر/اكتب إجابة أولاً"; info.className = "state warn"; return;
+      }
+
+      const s = getQuestionState(q.id);
+      if(s.solved){ info.textContent = "أحسنت! السؤال محلول."; info.className = "state ok"; return; }
+
+      const ok = cmpAnswer(q, ans);
+      if(ok){
+        info.textContent = "إجابة صحيحة ✔"; info.className = "state ok";
+        setQuestionState(q.id, { solved:true });
+        exp.style.display = "block"; exp.textContent = "التعليل: " + q.explanation;
+      } else {
+        const tries = Math.min(MAX_TRIES, (s.tries||0)+1);
+        setQuestionState(q.id, { tries });
+        const left = MAX_TRIES - tries;
+        if(left > 0){
+          info.textContent = `إجابة غير صحيحة ✖ — تبقى ${left} محاولات`;
+          info.className = "state bad";
+          exp.style.display = "none";
+          head.lastChild.textContent = `محاولات: ${tries}/${MAX_TRIES}`;
+        } else {
+          info.textContent = "انتهت المحاولات. هذه هي الإجابة الصحيحة:";
+          info.className = "state warn";
+          exp.style.display = "block";
+          let correct = q.answer;
+          if(q.type === "boolean") correct = q.answer ? "صحيح" : "خطأ";
+          exp.innerHTML = `<b>الإجابة: </b>${correct}<br><b>التعليل: </b>${q.explanation}`;
+          head.lastChild.textContent = `محاولات: ${tries}/${MAX_TRIES}`;
+        }
+      }
+    });
+
+    resetBtn.addEventListener("click", ()=>{
+      setQuestionState(q.id, { tries:0, solved:false });
+      renderQuestions();
+    });
+
+    grid.appendChild(card);
+  });
+}
+
+/* =====================
+   5) الربط بالأحداث
+   ===================== */
+byId("shuffleBtn").addEventListener("click", ()=>{
+  // خلط أسئلة الدرس الحالي
+  const subj = BANK[byId("subjectSelect").value || 0];
+  const lessonIdx = Number(byId("lessonSelect").value || 0);
+  subj.lessons[lessonIdx].questions = shuffle(subj.lessons[lessonIdx].questions);
+  renderQuestions();
+});
+byId("resetBtn").addEventListener("click", ()=>{
+  if(confirm("سيتم تصفير محاولات كل الأسئلة. متابعة؟")){
+    resetAll();
+    renderQuestions();
+  }
+});
+byId("subjectSelect").addEventListener("change", ()=>{ renderLessons(); renderQuestions(); });
+byId("lessonSelect").addEventListener("change", ()=>{ renderQuestions(); });
+byId("searchBox").addEventListener("input", ()=>{ renderQuestions(); });
+
+/* =====================
+   6) تشغيل أولي
+   ===================== */
+renderSubjects();
+renderLessons();
+renderQuestions();
+</script>
+</body>
+</html>
